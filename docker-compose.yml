@@ -1,0 +1,47 @@
+services:
+  product-service:
+    container_name: product
+    image: woookiii/product-service:jib
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/jfs
+      #      db port should be container's port
+      SPRING_DATASOURCE_USERNAME: jungwook
+      SPRING_DATASOURCE_PASSWORD: password
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PORT: 6379
+    ports:
+      - "8080:8080"
+    networks:
+      - wook
+  redis:
+    image: redis:7.4.2
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./redis.conf:/usr/local/etc/redis/redis.conf
+      - redis-data:/data
+    command: [ "redis-server", "/usr/local/etc/redis/redis.conf" ]
+    networks:
+      - wook
+  db:
+    container_name: postgres
+    image: postgres
+    environment:
+      POSTGRES_USER: jungwook
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: jfs
+    ports:e
+      - "5433:5432"
+    restart: unless-stopped
+    volumes:
+      - db:/data/postgres
+    networks:
+      - wook
+networks:
+  wook:
+    driver: bridge
+volumes:
+  db:
+  redis-data:
+
+
